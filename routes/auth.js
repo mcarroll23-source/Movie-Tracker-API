@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const { Op } = require('sequelize');
+const signingSecret = require('../config/jwt');
 
 const { User, RevokedToken } = require('../database/setup');
 const { requireAuth } = require('../middleware/auth');
@@ -95,7 +96,7 @@ router.post('/login', async (req, res) => {
             id: user.id,
             role: user.role
         },
-        process.env.JWT_SECRET,
+        signingSecret,
         {
             algorithm: 'HS256',
             expiresIn: process.env.JWT_EXPIRES_IN || '1h',

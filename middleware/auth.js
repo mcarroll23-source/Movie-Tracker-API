@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { User, RevokedToken } = require('../database/setup');
+const signingSecret = require('../config/jwt');
 
 // Verify JWT authentication
 async function requireAuth(req, res, next) {
@@ -16,7 +17,7 @@ async function requireAuth(req, res, next) {
     let decoded;
 
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        decoded = jwt.verify(token, signingSecret, {
             algorithms: ['HS256']
         });
     } catch (error) {
