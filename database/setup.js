@@ -2,12 +2,16 @@ const { Sequelize } = require('sequelize');
 const path = require('path');
 require('dotenv').config();
 
+// Configure SQLite database storage
+const databaseStorage = process.env.NODE_ENV === 'test'
+    ? ':memory:'
+    : process.env.DB_PATH ||
+      path.join(__dirname, process.env.DB_NAME || 'movies.db');
+
 // Connect to SQLite database
 const sequelize = new Sequelize({
     dialect: 'sqlite',
-    storage: process.env.NODE_ENV === 'test'
-        ? ':memory:'
-        : path.join(__dirname, process.env.DB_NAME || 'movies.db'),
+    storage: databaseStorage,
     logging: false
 });
 
@@ -17,6 +21,7 @@ const Movie = require('./models/Movie')(sequelize);
 const Watchlist = require('./models/Watchlist')(sequelize);
 const StreamingService = require('./models/StreamingService')(sequelize);
 const MovieStreamingService = require('./models/MovieStreamingService')(sequelize);
+const RevokedToken = require('./models/RevokedToken')(sequelize);
 
 // User and watchlist relationship
 User.hasMany(Watchlist, {
@@ -80,5 +85,6 @@ module.exports = {
     Watchlist,
     StreamingService,
     MovieStreamingService,
+    RevokedToken,
     setupDatabase
 };

@@ -4,7 +4,11 @@ const {
     Movie
 } = require('../database/setup');
 
+const { requireAuth, requireRole } = require('../middleware/auth');
+
 const router = express.Router();
+
+router.use(requireAuth);
 
 // GET all streaming services
 router.get('/', async (req, res) => {
@@ -32,7 +36,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST a new streaming service
-router.post('/', async (req, res) => {
+router.post('/', requireRole('admin'), async (req, res) => {
     const { name, website } = req.body;
 
     const service = await StreamingService.create({
@@ -44,7 +48,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT update a streaming service
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('admin'), async (req, res) => {
     const service = await StreamingService.findByPk(
         req.params.id
     );
@@ -63,7 +67,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE a streaming service
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('admin'), async (req, res) => {
     const service = await StreamingService.findByPk(
         req.params.id
     );

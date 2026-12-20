@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const {
     sequelize,
     User,
@@ -9,22 +10,45 @@ const {
 
 async function seedDatabase() {
     try {
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error('Database seeding is disabled in production');
+        }
+
+        if (!process.env.SEED_PASSWORD ||
+            process.env.SEED_PASSWORD.length < 12) {
+            throw new Error('A valid SEED_PASSWORD is required');
+        }
+
         // Reset database tables
         await sequelize.sync({ force: true });
 
-        // Create sample users
+        // Create sample users with securely hashed passwords
+        const password = process.env.SEED_PASSWORD;
+
+        if (!password || password.length < 12) {
+            throw new Error('SEED_PASSWORD must contain at least 12 characters');
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
         await User.bulkCreate([
             {
                 name: 'John Smith',
-                email: 'john@example.com'
+                email: 'john@example.com',
+                password: hashedPassword,
+                role: 'user'
             },
             {
                 name: 'Sarah Johnson',
-                email: 'sarah@example.com'
+                email: 'sarah@example.com',
+                password: hashedPassword,
+                role: 'user'
             },
             {
                 name: 'Mike Williams',
-                email: 'mike@example.com'
+                email: 'mike@example.com',
+                password: hashedPassword,
+                role: 'admin'
             }
         ], { validate: true });
 

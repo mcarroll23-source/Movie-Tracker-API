@@ -2,11 +2,12 @@ const express = require('express');
 require('dotenv').config();
 
 const { setupDatabase } = require('./database/setup');
-
+const initializeAdmin = require('./database/initializeAdmin');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
 
 // Import routes
+const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const movieRoutes = require('./routes/movies');
 const watchlistRoutes = require('./routes/watchlist');
@@ -26,6 +27,10 @@ app.get('/', (req, res) => {
         message: 'Welcome to the Movie Tracker API',
         version: '1.0.0',
         endpoints: {
+            register: '/api/auth/register',
+            login: '/api/auth/login',
+            logout: '/api/auth/logout',
+            profile: '/api/auth/me',
             users: '/api/users',
             movies: '/api/movies',
             watchlist: '/api/watchlist',
@@ -43,6 +48,7 @@ app.get('/health', (req, res) => {
 });
 
 // API routes
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/watchlist', watchlistRoutes);
@@ -62,7 +68,14 @@ app.use(errorHandler);
 // Start the server
 async function startServer() {
     try {
+        if (
+            !process.env.JWT_SECRET ||
+            process.env.JWT_SECRET.length < 32
+        ) {
+            throw new Error('A secure JWT_SECRET is required');
+        }
         await setupDatabase();
+        await initializeAdmin();
 
         app.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);

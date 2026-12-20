@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
-    return sequelize.define('User', {
+    const User = sequelize.define('User', {
         name: {
             type: DataTypes.STRING,
             allowNull: false,
@@ -16,6 +16,33 @@ module.exports = (sequelize) => {
             validate: {
                 isEmail: true
             }
+        },
+        password: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        role: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            defaultValue: 'user',
+            validate: {
+                isIn: [['user', 'admin']]
+            }
+        }
+    }, {
+        defaultScope: {
+            attributes: {
+                exclude: ['password']
+            }
         }
     });
+
+    // Prevent hashed passwords from appearing in API responses
+    User.prototype.toJSON = function () {
+        const values = { ...this.get() };
+        delete values.password;
+        return values;
+    };
+
+    return User;
 };

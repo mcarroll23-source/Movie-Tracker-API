@@ -5,7 +5,11 @@ const {
     StreamingService
 } = require('../database/setup');
 
+const { requireAuth, requireRole } = require('../middleware/auth');
+
 const router = express.Router();
+
+router.use(requireAuth);
 
 // GET all movie streaming relationships
 router.get('/', async (req, res) => {
@@ -33,7 +37,7 @@ router.get('/:movieId/:streamingServiceId', async (req, res) => {
 });
 
 // POST connect a movie to a streaming service
-router.post('/', async (req, res) => {
+router.post('/', requireRole('admin'), async (req, res) => {
     const { movieId, streamingServiceId } = req.body;
 
     const movie = await Movie.findByPk(movieId);
@@ -56,7 +60,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT change a movie streaming relationship
-router.put('/:movieId/:streamingServiceId', async (req, res) => {
+router.put('/:movieId/:streamingServiceId', requireRole('admin'), async (req, res) => {
     const where = {
         movieId: req.params.movieId,
         streamingServiceId: req.params.streamingServiceId
@@ -100,7 +104,7 @@ router.put('/:movieId/:streamingServiceId', async (req, res) => {
 });
 
 // DELETE a movie streaming relationship
-router.delete('/:movieId/:streamingServiceId', async (req, res) => {
+router.delete('/:movieId/:streamingServiceId', requireRole('admin'), async (req, res) => {
     const deleted = await MovieStreamingService.destroy({
         where: {
             movieId: req.params.movieId,
