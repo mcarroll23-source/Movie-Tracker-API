@@ -1,4 +1,3 @@
-
 # Movie Tracker API
 
 ## Project Overview
@@ -926,3 +925,38 @@ Arizona Christian University
 Application Development I
 
 Final Backend Development Project
+
+## Final Postman Collection
+
+The completed Postman collection is available in the repository:
+
+[Download Postman Collection](postman/Movie-Tracker-API.postman_collection.json)
+
+The collection contains 48 requests organized into 10 folders, covering CRUD operations, authentication, authorization, ownership controls, advanced movie queries, database relationships, and error handling.
+
+### Postman Setup Instructions
+
+1. Download and import the Postman collection.
+2. Set the `baseUrl` collection variable to the deployed API URL.
+3. Register a regular test user and log in.
+4. For administrator operations, use authorized administrator credentials.
+5. The login scripts automatically populate the appropriate JWT token variables.
+6. Create the required test records and populate resource ID variables using the returned IDs.
+7. For relationship testing, populate `netflixId` and `huluId` using existing or newly created streaming service records.
+8. Run the CRUD requests in their listed order.
+9. Perform logout and token revocation tests after completing authenticated operations.
+
+Passwords, JWT tokens, and private secrets are intentionally excluded from the exported collection.
+
+The deployed API uses SQLite on Render's free hosting service. Database records may reset following a restart or redeployment, requiring test accounts and demonstration records to be recreated.
+
+### Final Testing Results
+
+- Automated test suites: 1 passed
+- Automated tests: 58 passed out of 58
+- Automated test pass rate: 100%
+- Final test execution time: 12.761 seconds
+- Postman requests: 48
+- Postman folders: 10
+
+The automated tests were executed using Jest and Supertest.
